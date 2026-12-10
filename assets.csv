@@ -1,0 +1,12 @@
+assetId,assetName,category,status,quantity,assignee,location,originalPrice,purchaseDate,expiryDate
+PJ-001,Epson EB-X51 Projector,Projector,Available,1,張學睿,Club Room 302,15000,2023-09-01,
+LAP-2024-001,Dell Latitude 5520,Laptop,Available,5,林益誠,Room 302,1299,2024-01-01,
+DSK-2024-012,HP EliteDesk 800,Storage,Borrowed,1,賴昱豪,Room 107,1500,2024-01-02,
+TAB-2024-005,iPad Pro 12.9,Mobile,Available,8,李加恩,Room 018,1099,2024-03-10,
+SRV-2023-008,Dell PowerEdge R740,Server,Available,1,陳品丞,Room 105,4500,2023-09-01,
+STR-2024-003,Synology DS920+,Server,Low Stock,2,張學睿,Room 017,550,2024-02-15,
+LAP-2024-015,Lenovo ThinkPad X1 Carbon,Mobile,Borrowed,4,林益誠,Room 017,1499,2024-02-20,
+MON-2024-007,ASUS ProArt Display,Desktop,Available,6,李加恩,Room 105,799,2024-04-12,
+BK-2024-010,資訊管理導論,Book,Available,20,賴昱豪,Library,800,2024-02-01,
+LAP-2024-017,舊款筆電 Toshiba,Laptop,Retired,1,陳品丞,Room 405,500,2020-01-01,
+lap-10,Acer gmaing TUF,laptop,Available,2,35000,room 902,35000,2026-12-10,2020-10-10
