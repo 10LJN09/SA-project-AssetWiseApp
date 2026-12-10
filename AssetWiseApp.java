@@ -21,9 +21,7 @@ public class AssetWiseApp extends JFrame {
 
     private JLabel roleStatusLabel;
     private JButton loginLogoutBtn;
-    private JButton addBtn;
-    private JButton editBtn;
-    private JButton deleteBtn;
+    private JPanel managementPanel;
     private JTextField searchField;
     private JComboBox<String> statusFilterBox;
     private DefaultTableModel tableModel;
@@ -127,21 +125,21 @@ public class AssetWiseApp extends JFrame {
         add(centerPanel, BorderLayout.CENTER);
 
         // 底部管理操作列（對應 UC-01 Manage Assets）
-        JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
-        bottomBar.setBorder(BorderFactory.createTitledBorder("UC-01 Manage Assets Operations (Club Officer Only)"));
+        managementPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        managementPanel.setBorder(BorderFactory.createTitledBorder("UC-01 Manage Assets Operations (Club Officer Only)"));
 
-        addBtn = new JButton("+ Add Asset (S-1)");
-        editBtn = new JButton("Edit / Retire Asset (S-2)");
-        deleteBtn = new JButton("Delete Erroneous Record (S-3)");
+        JButton addBtn = new JButton("+ Add Asset (S-1)");
+        JButton editBtn = new JButton("Edit / Retire Asset (S-2)");
+        JButton deleteBtn = new JButton("Delete Erroneous Record (S-3)");
 
         addBtn.addActionListener(e -> handleAddAsset());
         editBtn.addActionListener(e -> handleEditAsset());
         deleteBtn.addActionListener(e -> handleDeleteAsset());
 
-        bottomBar.add(addBtn);
-        bottomBar.add(editBtn);
-        bottomBar.add(deleteBtn);
-        add(bottomBar, BorderLayout.SOUTH);
+        managementPanel.add(addBtn);
+        managementPanel.add(editBtn);
+        managementPanel.add(deleteBtn);
+        add(managementPanel, BorderLayout.SOUTH);
 
         updateRoleUI();
     }
@@ -155,7 +153,9 @@ public class AssetWiseApp extends JFrame {
             roleStatusLabel.setText("Current Role: Club Member (Read-Only)");
             loginLogoutBtn.setText("Club Officer Log In");
         }
-        // 按鈕保持可點擊以展示 UCD 2a1 / AD [not signed in as Club Officer] 阻擋提示
+        managementPanel.setVisible(isOfficer);
+        getContentPane().revalidate();
+        getContentPane().repaint();
     }
 
     private boolean verifyOfficerSignedIn() {

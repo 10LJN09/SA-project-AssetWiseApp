@@ -12,15 +12,17 @@
 
 1. **初始訪客模式（Club Member）**：啟動系統後，主畫面頂部狀態列顯示目前身分為 `Current Role: Club Member (Read-Only)`，一般社員無須登入即可瀏覽清冊、透過關鍵字或狀態下拉選單篩選資產，並點擊 `View Details & Valuation` 檢視詳情與折舊參考殘值。
 
-2. **未登入阻擋管理操作**：若在未登入幹部身分的狀態下直接點擊下方管理區之 `+ Add Asset (S-1)`、`Edit / Retire Asset (S-2)` 或 `Delete Erroneous Record (S-3)`，系統立即執行身分檢查並跳出 `2a1: Login Required` 警告視窗（提示 `Access Denied: You are not signed in as a Club Officer.`），阻斷管理操作並維持清冊畫面不變。
+2. **未登入阻擋管理操作**：訪客畫面會隱藏下方管理操作列。幹部可點擊右上角的 `Club Officer Log In` 登入。
 
-> `[此處插入畫面截圖 11-1：未登入點擊管理按鈕觸發 2a1 Login Required 警告視窗]`
+> `[此處插入畫面截圖 11-1：訪客畫面顯示登入入口，並隱藏管理操作列]`
 
 ### 11.2 社團幹部登入（對應 Log In 與 AD `[signed in as Club Officer]`）
 
 1. 點擊右上角 `Club Officer Log In` 按鈕開啟登入對話框，輸入幹部帳號（測試帳號：`ds0w0`，密碼：`113403520`）並確認送出。
 
-2. 驗證通過後，頂部狀態列更新為 `Current Role: Club Officer (ds0w0)`，正式解鎖 UC-01 資產管理操作功能。
+2. 驗證通過後，頂部狀態列更新為 `Current Role: Club Officer (ds0w0)`，下方顯示新增、編輯／除役及刪除三個管理按鈕。
+
+3. 點擊 `Log Out (Leave Management)` 後回到訪客模式，管理操作列會再次隱藏。
 
 > `[此處插入畫面截圖 11-2：幹部登入對話框與登入成功後之管理介面]`
 
