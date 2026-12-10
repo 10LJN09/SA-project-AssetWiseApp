@@ -1,3 +1,10 @@
+
+/**
+ * @Author: Your name
+ * @Date:   2026-12-10 08:33:15
+ * @Last Modified by:   Your name
+ * @Last Modified time: 2026-12-10 09:23:16
+ */
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -37,7 +44,8 @@ public class AssetWiseApp extends JFrame {
     private void loadUsers(Path userCsv) {
         // 內建一組預設幹部帳密，同時讀取 users.csv
         officerCredentials.put("admin", "admin123");
-        if (!Files.exists(userCsv)) return;
+        if (!Files.exists(userCsv))
+            return;
         try (BufferedReader br = Files.newBufferedReader(userCsv, StandardCharsets.UTF_8)) {
             br.readLine(); // header
             String line;
@@ -91,14 +99,22 @@ public class AssetWiseApp extends JFrame {
         filterPanel.add(new JLabel("Search (ID / Name / Category):"));
         searchField = new JTextField(20);
         searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { refreshTable(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { refreshTable(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { refreshTable(); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                refreshTable();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                refreshTable();
+            }
+
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                refreshTable();
+            }
         });
         filterPanel.add(searchField);
 
         filterPanel.add(new JLabel("Status:"));
-        statusFilterBox = new JComboBox<>(new String[]{"All", "Available", "Borrowed", "Low Stock", "Retired"});
+        statusFilterBox = new JComboBox<>(new String[] { "All", "Available", "Borrowed", "Low Stock", "Retired" });
         statusFilterBox.addActionListener(e -> refreshTable());
         filterPanel.add(statusFilterBox);
 
@@ -164,8 +180,7 @@ public class AssetWiseApp extends JFrame {
                     this,
                     "Access Denied: You are not signed in as a Club Officer.\nPlease log in as a Club Officer to manage assets.",
                     "2a1: Login Required",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return false;
         }
         return true;
@@ -214,7 +229,7 @@ public class AssetWiseApp extends JFrame {
             boolean matchesStatus = "All".equals(statusFilter) || a.getStatus().equals(statusFilter);
 
             if (matchesKeyword && matchesStatus) {
-                tableModel.addRow(new Object[]{
+                tableModel.addRow(new Object[] {
                         a.getAssetId(),
                         a.getAssetName(),
                         a.getCategory(),
@@ -232,22 +247,26 @@ public class AssetWiseApp extends JFrame {
 
     private Asset getSelectedAsset() {
         int row = assetTable.getSelectedRow();
-        if (row < 0) return null;
+        if (row < 0)
+            return null;
         String id = (String) tableModel.getValueAt(row, 0);
         for (Asset a : assetManager.getAssets()) {
-            if (a.getAssetId().equals(id)) return a;
+            if (a.getAssetId().equals(id))
+                return a;
         }
         return null;
     }
 
     // S-1: Add Asset
     private void handleAddAsset() {
-        if (!verifyOfficerSignedIn()) return;
+        if (!verifyOfficerSignedIn())
+            return;
 
         JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
         JTextField categoryField = new JTextField();
-        JComboBox<String> statusBox = new JComboBox<>(new String[]{"(Default: Available)", "Available", "Borrowed", "Low Stock", "Retired"});
+        JComboBox<String> statusBox = new JComboBox<>(
+                new String[] { "(Default: Available)", "Available", "Borrowed", "Low Stock", "Retired" });
         JTextField qtyField = new JTextField();
         JTextField assigneeField = new JTextField();
         JTextField locationField = new JTextField();
@@ -255,15 +274,19 @@ public class AssetWiseApp extends JFrame {
         JTextField dateField = new JTextField(LocalDate.now().toString());
         JTextField expiryField = new JTextField();
 
-        JPanel form = buildAssetForm(idField, nameField, categoryField, statusBox, qtyField, assigneeField, locationField, priceField, dateField, expiryField);
-        int res = JOptionPane.showConfirmDialog(this, form, "S-1: Add New Asset", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
+        JPanel form = buildAssetForm(idField, nameField, categoryField, statusBox, qtyField, assigneeField,
+                locationField, priceField, dateField, expiryField);
+        int res = JOptionPane.showConfirmDialog(this, form, "S-1: Add New Asset", JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION)
+            return;
 
         try {
             String rawStatus = (String) statusBox.getSelectedItem();
             String status = "(Default: Available)".equals(rawStatus) ? null : rawStatus;
             Integer qty = qtyField.getText().trim().isEmpty() ? null : Integer.parseInt(qtyField.getText().trim());
-            BigDecimal price = priceField.getText().trim().isEmpty() ? null : new BigDecimal(priceField.getText().trim());
+            BigDecimal price = priceField.getText().trim().isEmpty() ? null
+                    : new BigDecimal(priceField.getText().trim());
             LocalDate date = parseOptionalDate(dateField, "Purchase Date");
 
             Asset newAsset = new Asset(
@@ -276,26 +299,30 @@ public class AssetWiseApp extends JFrame {
                     locationField.getText().trim(),
                     price,
                     date,
-                    parseOptionalDate(expiryField, "Expiry Date")
-            );
+                    parseOptionalDate(expiryField, "Expiry Date"));
 
             boolean ok = assetManager.addAsset(newAsset);
             if (ok) {
                 refreshTable();
                 JOptionPane.showMessageDialog(this, "Asset added and saved to CSV successfully.");
             } else {
-                JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Operation Blocked", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Operation Blocked",
+                        JOptionPane.ERROR_MESSAGE);
             }
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Quantity must be an integer and Original Price must be a valid number.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Quantity must be an integer and Original Price must be a valid number.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    // S-2: Edit Asset (對齊 Sequence Diagram: getAssetDetails -> updateStatus -> editAsset)
+    // S-2: Edit Asset (對齊 Sequence Diagram: getAssetDetails -> updateStatus ->
+    // editAsset)
     private void handleEditAsset() {
-        if (!verifyOfficerSignedIn()) return;
+        if (!verifyOfficerSignedIn())
+            return;
 
         Asset selected = getSelectedAsset();
         if (selected == null) {
@@ -311,23 +338,31 @@ public class AssetWiseApp extends JFrame {
 
         JTextField nameField = new JTextField(detailsCopy.getAssetName());
         JTextField categoryField = new JTextField(detailsCopy.getCategory());
-        JComboBox<String> statusBox = new JComboBox<>(new String[]{"Available", "Borrowed", "Low Stock", "Retired"});
+        JComboBox<String> statusBox = new JComboBox<>(new String[] { "Available", "Borrowed", "Low Stock", "Retired" });
         statusBox.setSelectedItem(detailsCopy.getStatus());
-        JTextField qtyField = new JTextField(detailsCopy.getQuantity() == null ? "" : detailsCopy.getQuantity().toString());
+        JTextField qtyField = new JTextField(
+                detailsCopy.getQuantity() == null ? "" : detailsCopy.getQuantity().toString());
         JTextField assigneeField = new JTextField(detailsCopy.getAssignee());
         JTextField locationField = new JTextField(detailsCopy.getLocation());
-        JTextField priceField = new JTextField(detailsCopy.getOriginalPrice() == null ? "" : detailsCopy.getOriginalPrice().toPlainString());
-        JTextField dateField = new JTextField(detailsCopy.getPurchaseDate() == null ? "" : detailsCopy.getPurchaseDate().toString());
-        JTextField expiryField = new JTextField(detailsCopy.getExpiryDate() == null ? "" : detailsCopy.getExpiryDate().toString());
+        JTextField priceField = new JTextField(
+                detailsCopy.getOriginalPrice() == null ? "" : detailsCopy.getOriginalPrice().toPlainString());
+        JTextField dateField = new JTextField(
+                detailsCopy.getPurchaseDate() == null ? "" : detailsCopy.getPurchaseDate().toString());
+        JTextField expiryField = new JTextField(
+                detailsCopy.getExpiryDate() == null ? "" : detailsCopy.getExpiryDate().toString());
 
-        JPanel form = buildAssetForm(idField, nameField, categoryField, statusBox, qtyField, assigneeField, locationField, priceField, dateField, expiryField);
-        int res = JOptionPane.showConfirmDialog(this, form, "S-2: Edit Asset (ID Read-Only)", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
+        JPanel form = buildAssetForm(idField, nameField, categoryField, statusBox, qtyField, assigneeField,
+                locationField, priceField, dateField, expiryField);
+        int res = JOptionPane.showConfirmDialog(this, form, "S-2: Edit Asset (ID Read-Only)",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION)
+            return;
 
         try {
             String newStatus = (String) statusBox.getSelectedItem();
             Integer qty = qtyField.getText().trim().isEmpty() ? null : Integer.parseInt(qtyField.getText().trim());
-            BigDecimal price = priceField.getText().trim().isEmpty() ? null : new BigDecimal(priceField.getText().trim());
+            BigDecimal price = priceField.getText().trim().isEmpty() ? null
+                    : new BigDecimal(priceField.getText().trim());
             LocalDate date = parseOptionalDate(dateField, "Purchase Date");
 
             Asset updatedDetails = new Asset(
@@ -340,8 +375,7 @@ public class AssetWiseApp extends JFrame {
                     locationField.getText().trim(),
                     price,
                     date,
-                    parseOptionalDate(expiryField, "Expiry Date")
-            );
+                    parseOptionalDate(expiryField, "Expiry Date"));
             updatedDetails.updateStatus(newStatus);
 
             boolean ok = assetManager.editAsset(detailsCopy.getAssetId(), updatedDetails);
@@ -349,10 +383,13 @@ public class AssetWiseApp extends JFrame {
                 refreshTable();
                 JOptionPane.showMessageDialog(this, "Asset updated (" + newStatus + ") and saved to CSV.");
             } else {
-                JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Operation Blocked", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Operation Blocked",
+                        JOptionPane.ERROR_MESSAGE);
             }
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Quantity must be an integer and Original Price must be a valid number.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Quantity must be an integer and Original Price must be a valid number.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -360,7 +397,8 @@ public class AssetWiseApp extends JFrame {
 
     // S-3: Delete Asset
     private void handleDeleteAsset() {
-        if (!verifyOfficerSignedIn()) return;
+        if (!verifyOfficerSignedIn())
+            return;
 
         Asset selected = getSelectedAsset();
         if (selected == null) {
@@ -374,8 +412,7 @@ public class AssetWiseApp extends JFrame {
                         + selected.getAssetId() + "\nAsset Name: " + selected.getAssetName(),
                 "S-3: Confirm Deletion",
                 JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
+                JOptionPane.WARNING_MESSAGE);
 
         if (confirm != JOptionPane.YES_OPTION) {
             // S-3, 3a1: Deletion Cancelled -> 回資產清單
@@ -387,7 +424,8 @@ public class AssetWiseApp extends JFrame {
             refreshTable();
             JOptionPane.showMessageDialog(this, "Erroneous asset record deleted and CSV updated.");
         } else {
-            JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Save Failed", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, assetManager.getLastErrorMessage(), "Save Failed",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -401,18 +439,23 @@ public class AssetWiseApp extends JFrame {
 
         StringBuilder info = new StringBuilder();
         info.append("Asset ID: ").append(selected.getAssetId()).append("\n")
-            .append("Asset Name: ").append(selected.getAssetName()).append("\n")
-            .append("Category: ").append(selected.getCategory()).append("\n")
-            .append("Status: ").append(selected.getStatus()).append("\n")
-            .append("Quantity: ").append(selected.getQuantity() == null ? "N/A" : selected.getQuantity()).append("\n")
-            .append("Assignee: ").append(selected.getAssignee()).append("\n")
-            .append("Location: ").append(selected.getLocation()).append("\n")
-            .append("Original Price: ").append(selected.getOriginalPrice() == null ? "N/A" : "$" + selected.getOriginalPrice()).append("\n")
-            .append("Purchase Date: ").append(selected.getPurchaseDate() == null ? "N/A" : selected.getPurchaseDate()).append("\n")
-            .append("Expiry Date: ").append(selected.getExpiryDate() == null ? "N/A" : selected.getExpiryDate()).append("\n");
+                .append("Asset Name: ").append(selected.getAssetName()).append("\n")
+                .append("Category: ").append(selected.getCategory()).append("\n")
+                .append("Status: ").append(selected.getStatus()).append("\n")
+                .append("Quantity: ").append(selected.getQuantity() == null ? "N/A" : selected.getQuantity())
+                .append("\n")
+                .append("Assignee: ").append(selected.getAssignee()).append("\n")
+                .append("Location: ").append(selected.getLocation()).append("\n")
+                .append("Original Price: ")
+                .append(selected.getOriginalPrice() == null ? "N/A" : "$" + selected.getOriginalPrice()).append("\n")
+                .append("Purchase Date: ")
+                .append(selected.getPurchaseDate() == null ? "N/A" : selected.getPurchaseDate()).append("\n")
+                .append("Expiry Date: ").append(selected.getExpiryDate() == null ? "N/A" : selected.getExpiryDate())
+                .append("\n");
 
         if (selected.getOriginalPrice() != null && selected.getPurchaseDate() != null) {
-            long years = Math.max(0, java.time.temporal.ChronoUnit.YEARS.between(selected.getPurchaseDate(), LocalDate.now()));
+            long years = Math.max(0,
+                    java.time.temporal.ChronoUnit.YEARS.between(selected.getPurchaseDate(), LocalDate.now()));
             BigDecimal rate = new BigDecimal("0.15"); // 每年 15% 折舊參考
             BigDecimal factor = BigDecimal.ONE.subtract(rate.multiply(BigDecimal.valueOf(years)));
             if (factor.compareTo(new BigDecimal("0.10")) < 0) {
@@ -420,16 +463,18 @@ public class AssetWiseApp extends JFrame {
             }
             BigDecimal estValue = selected.getOriginalPrice().multiply(factor).setScale(0, RoundingMode.HALF_UP);
             info.append("\n--- Residual Value Reference ---\n")
-                .append("Age: ").append(years).append(" year(s)\n")
-                .append("Estimated Residual Value (min 10% floor): $").append(estValue);
+                    .append("Age: ").append(years).append(" year(s)\n")
+                    .append("Estimated Residual Value (min 10% floor): $").append(estValue);
         }
 
-        JOptionPane.showMessageDialog(this, info.toString(), "Asset Details & Valuation", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, info.toString(), "Asset Details & Valuation",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private static LocalDate parseOptionalDate(JTextField field, String label) {
         String value = field.getText().trim();
-        if (value.isEmpty()) return null;
+        if (value.isEmpty())
+            return null;
         try {
             return LocalDate.parse(value);
         } catch (DateTimeParseException ex) {
@@ -438,18 +483,28 @@ public class AssetWiseApp extends JFrame {
     }
 
     private JPanel buildAssetForm(JTextField id, JTextField name, JTextField cat, JComboBox<String> status,
-                                 JTextField qty, JTextField assignee, JTextField loc, JTextField price, JTextField date, JTextField expiry) {
+            JTextField qty, JTextField assignee, JTextField loc, JTextField price, JTextField date, JTextField expiry) {
         JPanel p = new JPanel(new GridLayout(0, 2, 8, 6));
-        p.add(new JLabel("Asset ID * :")); p.add(id);
-        p.add(new JLabel("Asset Name * :")); p.add(name);
-        p.add(new JLabel("Category * :")); p.add(cat);
-        p.add(new JLabel("Status:")); p.add(status);
-        p.add(new JLabel("Quantity (positive int):")); p.add(qty);
-        p.add(new JLabel("Assignee:")); p.add(assignee);
-        p.add(new JLabel("Location:")); p.add(loc);
-        p.add(new JLabel("Original Price (>= 0):")); p.add(price);
-        p.add(new JLabel("Purchase Date (YYYY-MM-DD):")); p.add(date);
-        p.add(new JLabel("Expiry Date (YYYY-MM-DD):")); p.add(expiry);
+        p.add(new JLabel("Asset ID * :"));
+        p.add(id);
+        p.add(new JLabel("Asset Name * :"));
+        p.add(name);
+        p.add(new JLabel("Category * :"));
+        p.add(cat);
+        p.add(new JLabel("Status:"));
+        p.add(status);
+        p.add(new JLabel("Quantity (positive int):"));
+        p.add(qty);
+        p.add(new JLabel("Assignee:"));
+        p.add(assignee);
+        p.add(new JLabel("Location:"));
+        p.add(loc);
+        p.add(new JLabel("Original Price (>= 0):"));
+        p.add(price);
+        p.add(new JLabel("Purchase Date (YYYY-MM-DD):"));
+        p.add(date);
+        p.add(new JLabel("Expiry Date (Borrowed only, YYYY-MM-DD):"));
+        p.add(expiry);
         return p;
     }
 

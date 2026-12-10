@@ -1,3 +1,10 @@
+
+/**
+ * @Author: Your name
+ * @Date:   2026-12-10 08:33:15
+ * @Last Modified by:   Your name
+ * @Last Modified time: 2026-12-10 09:26:27
+ */
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -6,8 +13,7 @@ import java.util.List;
 
 public class Asset {
     public static final List<String> VALID_STATUSES = Arrays.asList(
-            "Available", "Borrowed", "Low Stock", "Retired"
-    );
+            "Available", "Borrowed", "Low Stock", "Retired");
 
     private final String assetId; // {readOnly}
     private String assetName;
@@ -15,20 +21,20 @@ public class Asset {
     private String status;
     private Integer quantity;
     private String assignee;
-    private String location;
-    private BigDecimal originalPrice;
+    String location;
+    BigDecimal originalPrice;
     private LocalDate purchaseDate;
     private LocalDate expiryDate;
 
     public Asset(String assetId, String assetName, String category, String status,
-                 Integer quantity, String assignee, String location,
-                 BigDecimal originalPrice, LocalDate purchaseDate) {
+            Integer quantity, String assignee, String location,
+            BigDecimal originalPrice, LocalDate purchaseDate) {
         this(assetId, assetName, category, status, quantity, assignee, location, originalPrice, purchaseDate, null);
     }
 
     public Asset(String assetId, String assetName, String category, String status,
-                 Integer quantity, String assignee, String location,
-                 BigDecimal originalPrice, LocalDate purchaseDate, LocalDate expiryDate) {
+            Integer quantity, String assignee, String location,
+            BigDecimal originalPrice, LocalDate purchaseDate, LocalDate expiryDate) {
         this.expiryDate = expiryDate;
         this.assetId = assetId;
         this.assetName = assetName;
@@ -87,18 +93,17 @@ public class Asset {
                 this.assetId,
                 this.assetName,
                 this.category,
-                this.status,
-                this.quantity,
+                this.status, this.quantity,
                 this.assignee,
                 this.location,
                 this.originalPrice,
                 this.purchaseDate,
-                this.expiryDate
-        );
+                this.expiryDate);
     }
 
     public void updateDetails(Asset details) {
-        if (details == null) return;
+        if (details == null)
+            return;
         this.assetName = details.getAssetName();
         this.category = details.getCategory();
         if (details.getStatus() != null && !details.getStatus().trim().isEmpty()) {
@@ -141,6 +146,14 @@ public class Asset {
         }
         if (originalPrice != null && originalPrice.compareTo(BigDecimal.ZERO) < 0) {
             errors.add("Original price cannot be negative.");
+        }
+        if (expiryDate != null) {
+            if (!"Borrowed".equals(status)) {
+                errors.add("Clear the Expiry Date unless the status is Borrowed.");
+            }
+            if (purchaseDate == null || !expiryDate.isAfter(purchaseDate)) {
+                errors.add("Expiry Date requires a Purchase Date and must be later than it.");
+            }
         }
         return errors;
     }
