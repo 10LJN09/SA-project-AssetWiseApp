@@ -33,9 +33,8 @@ public class Asset {
     }
 
     public Asset(String assetId, String assetName, String category, String status,
-            Integer quantity, String assignee, String location,
-            BigDecimal originalPrice, LocalDate purchaseDate, LocalDate expiryDate) {
-        this.expiryDate = expiryDate;
+                 Integer quantity, String assignee, String location,
+                 BigDecimal originalPrice, LocalDate purchaseDate, LocalDate expiryDate) {
         this.assetId = assetId;
         this.assetName = assetName;
         this.category = category;
@@ -45,6 +44,7 @@ public class Asset {
         this.location = location;
         this.originalPrice = originalPrice;
         this.purchaseDate = purchaseDate;
+        this.expiryDate = expiryDate;
     }
 
     public String getAssetId() {
@@ -79,12 +79,12 @@ public class Asset {
         return originalPrice;
     }
 
-    public LocalDate getExpiryDate() {
-        return expiryDate;
-    }
-
     public LocalDate getPurchaseDate() {
         return purchaseDate;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
     }
 
     // 對應 Sequence Diagram: <<create>> copy details : Asset

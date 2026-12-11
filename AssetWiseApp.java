@@ -18,7 +18,6 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class AssetWiseApp extends JFrame {
@@ -28,7 +27,10 @@ public class AssetWiseApp extends JFrame {
 
     private JLabel roleStatusLabel;
     private JButton loginLogoutBtn;
-    private JPanel managementPanel;
+    private JPanel bottomBar;
+    private JButton addBtn;
+    private JButton editBtn;
+    private JButton deleteBtn;
     private JTextField searchField;
     private JComboBox<String> statusFilterBox;
     private DefaultTableModel tableModel;
@@ -42,7 +44,6 @@ public class AssetWiseApp extends JFrame {
     }
 
     private void loadUsers(Path userCsv) {
-        // 內建一組預設幹部帳密，同時讀取 users.csv
         officerCredentials.put("admin", "admin123");
         if (!Files.exists(userCsv))
             return;
@@ -62,7 +63,7 @@ public class AssetWiseApp extends JFrame {
 
     private void initUI() {
         setTitle("AssetWise — Club Asset Management System (UC-01 Manage Assets)");
-        setSize(1020, 620);
+        setSize(1060, 620);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -140,9 +141,9 @@ public class AssetWiseApp extends JFrame {
         centerPanel.add(new JScrollPane(assetTable), BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        // 底部管理操作列（對應 UC-01 Manage Assets）
-        managementPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
-        managementPanel.setBorder(BorderFactory.createTitledBorder("UC-01 Manage Assets Operations (Club Officer Only)"));
+        // 底部管理操作列（對應 UC-01 Manage Assets，未登入時隱藏）
+        bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        bottomBar.setBorder(BorderFactory.createTitledBorder("UC-01 Manage Assets Operations (Club Officer Only)"));
 
         JButton addBtn = new JButton("+ Add Asset (S-1)");
         JButton editBtn = new JButton("Edit / Retire Asset (S-2)");
@@ -169,18 +170,19 @@ public class AssetWiseApp extends JFrame {
             roleStatusLabel.setText("Current Role: Club Member (Read-Only)");
             loginLogoutBtn.setText("Club Officer Log In");
         }
-        managementPanel.setVisible(isOfficer);
-        getContentPane().revalidate();
-        getContentPane().repaint();
+        bottomBar.setVisible(isOfficer);
+        revalidate();
+        repaint();
     }
 
     private boolean verifyOfficerSignedIn() {
         if (signedInOfficer == null) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Access Denied: You are not signed in as a Club Officer.\nPlease log in as a Club Officer to manage assets.",
-                    "2a1: Login Required",
-                    JOptionPane.WARNING_MESSAGE);
+                    "Access Denied: Please log in as a Club Officer first.",
+                    "Login Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return false;
         }
         return true;
@@ -194,8 +196,8 @@ public class AssetWiseApp extends JFrame {
             return;
         }
 
-        JTextField userField = new JTextField("ds0w0");
-        JPasswordField passField = new JPasswordField("113403520");
+        JTextField userField = new JTextField();
+        JPasswordField passField = new JPasswordField();
         JPanel panel = new JPanel(new GridLayout(2, 2, 6, 6));
         panel.add(new JLabel("Officer Username / ID:"));
         panel.add(userField);
@@ -485,26 +487,16 @@ public class AssetWiseApp extends JFrame {
     private JPanel buildAssetForm(JTextField id, JTextField name, JTextField cat, JComboBox<String> status,
             JTextField qty, JTextField assignee, JTextField loc, JTextField price, JTextField date, JTextField expiry) {
         JPanel p = new JPanel(new GridLayout(0, 2, 8, 6));
-        p.add(new JLabel("Asset ID * :"));
-        p.add(id);
-        p.add(new JLabel("Asset Name * :"));
-        p.add(name);
-        p.add(new JLabel("Category * :"));
-        p.add(cat);
-        p.add(new JLabel("Status:"));
-        p.add(status);
-        p.add(new JLabel("Quantity (positive int):"));
-        p.add(qty);
-        p.add(new JLabel("Assignee:"));
-        p.add(assignee);
-        p.add(new JLabel("Location:"));
-        p.add(loc);
-        p.add(new JLabel("Original Price (>= 0):"));
-        p.add(price);
-        p.add(new JLabel("Purchase Date (YYYY-MM-DD):"));
-        p.add(date);
-        p.add(new JLabel("Expiry Date (Borrowed only, YYYY-MM-DD):"));
-        p.add(expiry);
+        p.add(new JLabel("Asset ID * :")); p.add(id);
+        p.add(new JLabel("Asset Name * :")); p.add(name);
+        p.add(new JLabel("Category * :")); p.add(cat);
+        p.add(new JLabel("Status:")); p.add(status);
+        p.add(new JLabel("Quantity (positive int):")); p.add(qty);
+        p.add(new JLabel("Assignee:")); p.add(assignee);
+        p.add(new JLabel("Location:")); p.add(loc);
+        p.add(new JLabel("Original Price (>= 0):")); p.add(price);
+        p.add(new JLabel("Purchase Date (YYYY-MM-DD):")); p.add(date);
+        p.add(new JLabel("Expiry Date (YYYY-MM-DD, Borrowed only):")); p.add(expiry);
         return p;
     }
 
