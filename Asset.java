@@ -29,7 +29,6 @@ public class Asset {
     public Asset(String assetId, String assetName, String category, String status,
                  Integer quantity, String assignee, String location,
                  BigDecimal originalPrice, LocalDate purchaseDate, LocalDate expiryDate) {
-        this.expiryDate = expiryDate;
         this.assetId = assetId;
         this.assetName = assetName;
         this.category = category;
@@ -39,6 +38,7 @@ public class Asset {
         this.location = location;
         this.originalPrice = originalPrice;
         this.purchaseDate = purchaseDate;
+        this.expiryDate = expiryDate;
     }
 
     public String getAssetId() {
@@ -73,12 +73,12 @@ public class Asset {
         return originalPrice;
     }
 
-    public LocalDate getExpiryDate() {
-        return expiryDate;
-    }
-
     public LocalDate getPurchaseDate() {
         return purchaseDate;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
     }
 
     // 對應 Sequence Diagram: <<create>> copy details : Asset
@@ -141,6 +141,14 @@ public class Asset {
         }
         if (originalPrice != null && originalPrice.compareTo(BigDecimal.ZERO) < 0) {
             errors.add("Original price cannot be negative.");
+        }
+        if (expiryDate != null) {
+            if (!"Borrowed".equals(status)) {
+                errors.add("Clear the Expiry Date unless the status is Borrowed.");
+            }
+            if (purchaseDate == null || !expiryDate.isAfter(purchaseDate)) {
+                errors.add("Expiry Date requires a Purchase Date and must be later than it.");
+            }
         }
         return errors;
     }

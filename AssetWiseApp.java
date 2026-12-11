@@ -11,7 +11,6 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class AssetWiseApp extends JFrame {
@@ -21,6 +20,7 @@ public class AssetWiseApp extends JFrame {
 
     private JLabel roleStatusLabel;
     private JButton loginLogoutBtn;
+    private JPanel bottomBar;
     private JButton addBtn;
     private JButton editBtn;
     private JButton deleteBtn;
@@ -37,7 +37,6 @@ public class AssetWiseApp extends JFrame {
     }
 
     private void loadUsers(Path userCsv) {
-        // 內建一組預設幹部帳密，同時讀取 users.csv
         officerCredentials.put("admin", "admin123");
         if (!Files.exists(userCsv)) return;
         try (BufferedReader br = Files.newBufferedReader(userCsv, StandardCharsets.UTF_8)) {
@@ -56,7 +55,7 @@ public class AssetWiseApp extends JFrame {
 
     private void initUI() {
         setTitle("AssetWise — Club Asset Management System (UC-01 Manage Assets)");
-        setSize(1020, 620);
+        setSize(1060, 620);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -126,8 +125,8 @@ public class AssetWiseApp extends JFrame {
         centerPanel.add(new JScrollPane(assetTable), BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        // 底部管理操作列（對應 UC-01 Manage Assets）
-        JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        // 底部管理操作列（對應 UC-01 Manage Assets，未登入時隱藏）
+        bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
         bottomBar.setBorder(BorderFactory.createTitledBorder("UC-01 Manage Assets Operations (Club Officer Only)"));
 
         addBtn = new JButton("+ Add Asset (S-1)");
@@ -155,15 +154,17 @@ public class AssetWiseApp extends JFrame {
             roleStatusLabel.setText("Current Role: Club Member (Read-Only)");
             loginLogoutBtn.setText("Club Officer Log In");
         }
-        // 按鈕保持可點擊以展示 UCD 2a1 / AD [not signed in as Club Officer] 阻擋提示
+        bottomBar.setVisible(isOfficer);
+        revalidate();
+        repaint();
     }
 
     private boolean verifyOfficerSignedIn() {
         if (signedInOfficer == null) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Access Denied: You are not signed in as a Club Officer.\nPlease log in as a Club Officer to manage assets.",
-                    "2a1: Login Required",
+                    "Access Denied: Please log in as a Club Officer first.",
+                    "Login Required",
                     JOptionPane.WARNING_MESSAGE
             );
             return false;
@@ -179,8 +180,8 @@ public class AssetWiseApp extends JFrame {
             return;
         }
 
-        JTextField userField = new JTextField("ds0w0");
-        JPasswordField passField = new JPasswordField("113403520");
+        JTextField userField = new JTextField();
+        JPasswordField passField = new JPasswordField();
         JPanel panel = new JPanel(new GridLayout(2, 2, 6, 6));
         panel.add(new JLabel("Officer Username / ID:"));
         panel.add(userField);
@@ -449,7 +450,7 @@ public class AssetWiseApp extends JFrame {
         p.add(new JLabel("Location:")); p.add(loc);
         p.add(new JLabel("Original Price (>= 0):")); p.add(price);
         p.add(new JLabel("Purchase Date (YYYY-MM-DD):")); p.add(date);
-        p.add(new JLabel("Expiry Date (YYYY-MM-DD):")); p.add(expiry);
+        p.add(new JLabel("Expiry Date (YYYY-MM-DD, Borrowed only):")); p.add(expiry);
         return p;
     }
 
